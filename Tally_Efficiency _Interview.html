@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tally_Expt_Interview</title>
+<style>
+body { margin:0; font-family:"Segoe UI",Arial,sans-serif; background:#f4f6f9; color:#222; }
+header {
+  background:#1976d2; color:#fff; padding:15px 30px; display:flex; justify-content:center; align-items:center;
+  position:relative; box-shadow:0 0 15px #1976d2aa;
+}
+#designer { position:absolute; left:30px; font-size:16px; font-weight:500; }
+header h1 { font-size:22px; margin:0; text-align:center; }
+#timer { position:absolute; right:30px; font-size:18px; font-weight:bold; }
+
+.container { max-width:900px; margin:30px auto; background:#fff; border-radius:12px; padding:25px; box-shadow:0 0 25px #1976d2aa; }
+.progress { height:10px; background:#eee; border-radius:5px; overflow:hidden; margin-bottom:20px; }
+.progress-bar { height:10px; background:#1976d2; width:0%; box-shadow:0 0 10px #1976d2; transition:width 0.3s ease; }
+.question-number { font-size:14px; color:#555; margin-bottom:8px; }
+.question { font-size:20px; font-weight:500; margin-bottom:18px; color:#111; }
+.options label { display:block; padding:12px; margin:10px 0; border:2px solid #1976d2; border-radius:6px; cursor:pointer; transition:all 0.2s ease; background:#f9f9f9; color:#222; }
+.options input { margin-right:10px; }
+.options label:hover { box-shadow:0 0 10px #1976d2; border-color:#1976d2; }
+.buttons { display:flex; justify-content:space-between; margin-top:25px; gap:10px; }
+button { padding:12px 25px; border:none; border-radius:6px; font-size:16px; cursor:pointer; color:#fff; transition:0.3s; }
+.btn-prev { background:#ff4081; box-shadow:0 0 15px #ff4081; }
+.btn-next { background:#1976d2; box-shadow:0 0 15px #1976d2; }
+.btn-reexam { background:#f57c00; box-shadow:0 0 15px #f57c00; }
+.btn-submit { background:#4CAF50; box-shadow:0 0 15px #4CAF50; width:100%; margin-top:20px; }
+button:hover { transform:scale(1.05); }
+.result { display:none; margin-top:25px; padding:20px; background:#e8f5e9; border:2px solid #4CAF50; border-radius:8px; text-align:center; font-size:20px; font-weight:bold; color:#2e7d32; box-shadow:0 0 20px #4CAF50aa; }
+.correct { background:#c8e6c9 !important; border-color:#2e7d32 !important; box-shadow:0 0 10px #2e7d32; }
+.wrong { background:#ffcdd2 !important; border-color:#c62828 !important; box-shadow:0 0 10px #c62828; }
+
+/* ----- Mobile Responsive Styling ----- */
+@media (max-width: 768px) {
+  header h1 { font-size: 18px; }
+  #designer { font-size: 14px; left: 15px; }
+  #timer { font-size: 16px; right: 15px; }
+
+  .container { margin:15px; padding:15px; }
+  .question { font-size:18px; }
+  .options label { font-size:15px; padding:10px; }
+  button { font-size:15px; padding:10px 18px; }
+  .btn-submit { font-size:16px; }
+  .result { font-size:18px; padding:15px; }
+}
+
+@media (max-width: 480px) {
+  header h1 { font-size: 16px; text-align:center; }
+  #designer { font-size: 12px; }
+  #timer { font-size: 14px; }
+
+  .container { margin:10px; padding:12px; }
+  .question { font-size:16px; }
+  .options label { font-size:14px; padding:8px; }
+  button { font-size:14px; padding:8px 15px; }
+  .btn-submit { font-size:15px; }
+  .result { font-size:16px; }
+}
+
+/* ----- Mobile Header Responsive Fix ----- */
+@media (max-width: 768px) {
+  header {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    align-items: center !important;
+    text-align: center;
+    height: auto;
+    padding: 10px;
+  }
+  #designer, #timer {
+    position: static !important;
+    margin: 8px 0;
+    text-align: center;
+  }
+  header h1 {
+    font-size: 18px;
+    margin: 5px 0;
+    text-align: center;
+  }
+}
+</style>
+</head>
+<body>
+<header>
+  <div id="designer">Processed by Aftab</div>
+  <h1> 📝CA Surbhi | Accounting & Tally Efficiency Interview </h1>
+  <div id="timer">Time: 0:00</div>
+</header>
+
+<div class="container">
+  <div class="progress"><div id="progressBar" class="progress-bar"></div></div>
+  <div id="quizContent"></div>
+  <div class="buttons">
+    <button class="btn-prev" id="prevBtn" onclick="prevQuestion()">Previous</button>
+    <button class="btn-reexam" id="reexamBtn" onclick="reExam()">Re-Exam</button>
+    <button class="btn-next" id="nextBtn" onclick="nextQuestion()">Next</button>
+  </div>
+  <button class="btn-submit" id="submitBtn" onclick="submitQuiz()">Submit Quiz</button>
+  <div id="result" class="result"></div>
+</div>
+
+<script>
+// --- Questions array aapka same rahega ---
+const questions =
+[
+
+{q:"A company purchases office furniture worth ₹50,000 through bank. Which accounting treatment is correct?", options:["Debit Furniture A/c, Credit Bank A/c","Debit Bank A/c, Credit Furniture A/c","Debit Purchase A/c, Credit Bank A/c","Debit Expense A/c, Credit Bank A/c"], answer:"Debit Furniture A/c, Credit Bank A/c"},
+
+{q:"Which voucher is generally used to record depreciation in Tally Prime?", options:["Payment Voucher","Receipt Voucher","Journal Voucher","Contra Voucher"], answer:"Journal Voucher"},
+
+{q:"Which financial statement shows the financial position of a business on a specific date?", options:["Profit & Loss Account","Trial Balance","Balance Sheet","Cash Flow"], answer:"Balance Sheet"},
+
+{q:"Which group is most appropriate for a Salary Payable ledger?", options:["Current Assets","Current Liabilities","Indirect Expenses","Loans"], answer:"Current Liabilities"},
+
+{q:"Which accounting principle states that business and owner are separate entities?", options:["Matching Concept","Going Concern Concept","Business Entity Concept","Consistency Concept"], answer:"Business Entity Concept"},
+
+{q:"While creating a company in Tally Prime, which information cannot be changed later without alteration?", options:["Company Name","Financial Year Beginning","Books Beginning Date","GST Rate"], answer:"Financial Year Beginning"},
+
+{q:"What happens if \"Maintain Inventory\" is disabled while creating a company?", options:["Stock reports will not be available.","GST will stop working.","Bank reconciliation will not work.","Payroll cannot be activated."], answer:"Stock reports will not be available."},
+
+{q:"Which report helps identify pending receivables from customers?", options:["Stock Summary","Outstanding Receivables","Trial Balance","Day Book"], answer:"Outstanding Receivables"},
+
+{q:"Which shortcut key is used to access Company Features in Tally Prime?", options:["F11","F12","Ctrl+F11","Alt+F11"], answer:"F11"},
+
+{q:"A customer paid ₹25,000 directly into the company bank account. Which voucher should be used?", options:["Contra","Receipt","Payment","Journal"], answer:"Receipt"},
+
+{q:"A business located in Delhi sells goods to a customer in Delhi. Which GST will apply?", options:["IGST","CGST + SGST","TCS","TDS"], answer:"CGST + SGST"},
+
+{q:"Which code is used for classifying services under GST?", options:["PAN","HSN","SAC","TAN"], answer:"SAC"},
+
+{q:"Input GST can generally be claimed on:", options:["Business purchases","Personal expenses","Income tax payment","Salary payment"], answer:"Business purchases"},
+
+{q:"Which report is commonly used to verify GST liabilities in Tally Prime?", options:["Ratio Analysis","GST Summary","Cash Flow","Day Book"], answer:"GST Summary"},
+
+{q:"GST collected from customers is classified as:", options:["Expense","Asset","Liability","Income"], answer:"Liability"},
+
+{q:"Which report displays closing stock quantity and value?", options:["Day Book","Stock Summary","Trial Balance","Cash Book"], answer:"Stock Summary"},
+
+{q:"What is the primary purpose of a Stock Group?", options:["Tax calculation","Classification of inventory items","Payroll management","Banking"], answer:"Classification of inventory items"},
+
+{q:"A company transfers stock from Warehouse A to Warehouse B. Which voucher should be used?", options:["Purchase Voucher","Sales Voucher","Stock Journal","Receipt Voucher"], answer:"Stock Journal"},
+
+{q:"What's the BOM stands for:", options:["Balance of Material","Bill of Manufacturing","Bill of Material","Batch of Manufacturing"], answer:"Bill of Material"},
+
+{q:"Which inventory valuation method generally values stock at latest purchase rates?", options:["FIFO","LIFO","Average Cost","Standard Cost"], answer:"LIFO"},
+
+{q:"What is the primary objective of Bank Reconciliation?", options:["Calculate GST","Match book balance with bank statement","Calculate depreciation","Verify stock"], answer:"Match book balance with bank statement"},
+
+{q:"A cheque issued by the company but not yet presented will appear in:", options:["Purchase Register","BRS","GST Report","Payroll Register"], answer:"BRS"},
+
+{q:"Which voucher records cash deposited into bank?", options:["Journal","Receipt","Contra","Payment"], answer:"Contra"},
+
+{q:"Bank charges debited by bank but not entered in books create:", options:["Inventory mismatch","Reconciliation difference","GST difference","Payroll difference"], answer:"Reconciliation difference"},
+
+{q:"Which report shows all vouchers entered during a selected period?", options:["Day Book","Balance Sheet","Cash Flow","Outstanding"], answer:"Day Book"},
+
+{q:"TDS stands for:", options:["Tax Deducted at Source","Tax Deposit Scheme","Total Deduction System","Tax Distribution Scheme"], answer:"Tax Deducted at Source"},
+
+{q:"Form 16 is issued for:", options:["GST","Salary TDS","TCS","Interest"], answer:"Salary TDS"},
+
+{q:"TDS payable ledger is usually created under:", options:["Current Assets","Duties & Taxes","Indirect Expenses","Fixed Assets"], answer:"Duties & Taxes"},
+
+{q:"TCS is collected by:", options:["Buyer","Employee","Seller","Government"], answer:"Seller"},
+
+{q:"Which voucher is generally used for TDS adjustment entries?", options:["Receipt","Journal","Payment","Contra"], answer:"Journal"},
+
+{q:"Which is an example of Basic Salary?", options:["Deduction Payhead","Earning Payhead","Asset","Liability"], answer:"Earning Payhead"},
+
+{q:"PF deducted from employee salary is treated as:", options:["Asset","Income","Deduction","Sales"], answer:"Deduction"},
+
+{q:"Salary paid through bank is recorded using:", options:["Receipt","Journal","Payment","Sales"], answer:"Payment"},
+
+{q:"Which feature must be enabled before using Payroll?", options:["Inventory","Cost Centres","Payroll Features","GST"], answer:"Payroll Features"},
+
+{q:"Employee master records are created under:", options:["Payroll Information","Inventory Info","Banking","GST Reports"], answer:"Payroll Information"},
+
+{q:"A supplier invoice is entered today but payment will be made next month. Which accounting principle applies?", options:["Cash Basis","Accrual Basis","Prudence","Consistency"], answer:"Accrual Basis"},
+
+{q:"Which report would you check if management asks for customer-wise outstanding balances?", options:["Cash Book","Outstanding Receivables","GST Summary","Day Book"], answer:"Outstanding Receivables"},
+
+{q:"A company purchases a laptop for office use. It should be treated as:", options:["Purchase Expense","Inventory","Fixed Asset","Direct Expense"], answer:"Fixed Asset"},
+
+{q:"Which report is most useful for an auditor to verify all transactions entered during a period?", options:["Day Book","Cash Book","Payroll Register","Stock Summary"], answer:"Day Book"},
+
+{q:"If a sales invoice is mistakenly entered twice, which report can quickly help identify the duplication?", options:["Day Book","Trial Balance","Ratio Analysis","Cash Flow"], answer:"Day Book"},
+
+{q:"Which report would you analyze to evaluate company profitability?", options:["Stock Summary","Profit & Loss Account","Cash Book","Day Book"], answer:"Profit & Loss Account"},
+
+{q:"A consistently increasing debtor balance may indicate:", options:["Better collections","Slower customer payments","Lower sales","Lower GST"], answer:"Slower customer payments"},
+
+{q:"Which report helps identify negative stock situations?", options:["Stock Summary","Exception Report","Cash Flow","Payroll Summary"], answer:"Exception Report"},
+
+{q:"What is the effect of recording depreciation?", options:["Increase asset value","Increase profit","Reduce asset value and profit","No effect"], answer:"Reduce asset value and profit"},
+
+{q:"Which report helps management analyze monthly sales trends?", options:["Sales Register","Payroll Register","Cash Book","BRS"], answer:"Sales Register"},
+
+{q:"During interview, if asked \"How do you verify GST before filing returns?\" which report should be checked first?", options:["Day Book","GST Summary","Payroll Report","BRS"], answer:"GST Summary"},
+
+{q:"If a customer balance does not match with the customer's records, what should be checked first?", options:["Outstanding Report and Ledger Account","Payroll Register","GST Summary","Stock Summary"], answer:"Outstanding Report and Ledger Account"},
+
+{q:"If management asks for the exact bank balance available today, which source is most reliable?", options:["Last month's BRS","Bank Ledger after reconciliation","Trial Balance only","GST Summary"], answer:"Bank Ledger after reconciliation"},
+
+{q:"Which skill is most important for an accountant working in Tally Prime?", options:["Fast typing only","Accounting concepts and accuracy","Graphic designing","Programming"], answer:"Accounting concepts and accuracy"},
+
+{q:"In a professional accounting interview, what is generally considered more valuable than simply knowing voucher entry screens?", options:["Keyboard shortcuts","Theoretical definitions only","Understanding accounting impact of transactions","Company logo customization"], answer:"Understanding accounting impact of transactions"}
+
+];
+
+let currentQuestion = 0;
+let timer = 0;
+let timerInterval = null;
+let userAnswers = Array(questions.length).fill(null);
+let isSubmitted = false;
+
+const quizContent = document.getElementById("quizContent");
+const progressBar = document.getElementById("progressBar");
+const resultDiv = document.getElementById("result");
+const prevBtn = document.getElementById("prevBtn");
+const nextBtn = document.getElementById("nextBtn");
+
+function loadQuestion(){
+    const item = questions[currentQuestion];
+    quizContent.innerHTML=`
+    <div class="question-number">${currentQuestion+1} of ${questions.length}</div>
+    <div class="question">${item.q}</div>
+    <div class="options">
+    ${item.options.map(opt=>`
+    <label>
+    <input type="radio" name="q${currentQuestion}" value="${opt}" ${userAnswers[currentQuestion]===opt?"checked":""} ${isSubmitted?"disabled":""}>
+    ${opt}
+    </label>`).join("")}
+    </div>`;
+    updateProgress();
+    updateButtons();
+
+    if(!isSubmitted){
+        const optionsInputs = document.querySelectorAll(`input[name="q${currentQuestion}"]`);
+        optionsInputs.forEach(input=>{
+            input.addEventListener("change",()=>{ userAnswers[currentQuestion]=input.value; });
+        });
+    } else {
+        const optionsInputs = document.querySelectorAll(`input[name="q${currentQuestion}"]`);
+        optionsInputs.forEach(input=>{
+            if(input.value === item.answer){
+                input.parentElement.classList.add("correct");
+            }
+            if(userAnswers[currentQuestion] === input.value && input.value !== item.answer){
+                input.parentElement.classList.add("wrong");
+            }
+            input.disabled = true;
+        });
+    }
+}
+
+function nextQuestion(){ if(currentQuestion<questions.length-1){currentQuestion++; loadQuestion();} }
+function prevQuestion(){ if(currentQuestion>0){currentQuestion--; loadQuestion();} }
+function updateProgress(){ progressBar.style.width=((currentQuestion+1)/questions.length)*100+"%"; }
+function updateButtons(){ prevBtn.disabled=currentQuestion===0; nextBtn.disabled=currentQuestion===questions.length-1; prevBtn.style.opacity=prevBtn.disabled?0.5:1; nextBtn.style.opacity=nextBtn.disabled?0.5:1; }
+
+function submitQuiz(){
+    isSubmitted = true;
+    clearInterval(timerInterval);
+
+    questions.forEach((item,index)=>{
+        const options = document.querySelectorAll(`input[name="q${index}"]`);
+        options.forEach(opt=>{
+            if(opt.value === item.answer){
+                opt.parentElement.classList.add("correct");
+            }
+            if(opt.checked && opt.value !== item.answer){
+                opt.parentElement.classList.add("wrong");
+            }
+            opt.disabled = true;
+        });
+    });
+
+    resultDiv.style.display = "block";
+    let score = userAnswers.reduce((acc,ans,idx)=> ans===questions[idx].answer?acc+1:acc ,0);
+
+    let minutes = Math.floor(timer / 60);
+    let seconds = timer % 60;
+    let timeTaken = `${minutes}:${seconds < 10 ? "0" : ""}${seconds}`;
+
+    resultDiv.textContent = `Congratulations Subbu; ${score}/${questions.length} | ⏱️ ${timeTaken}`;
+}
+
+function reExam(){
+    isSubmitted = false;
+    userAnswers.fill(null);
+    currentQuestion = 0;
+    timer = 0;           
+    resultDiv.style.display = "none";
+    loadQuestion();
+    startTimer();
+
+    document.querySelectorAll(".correct, .wrong").forEach(el=>{
+        el.classList.remove("correct","wrong");
+    });
+
+    const allInputs = document.querySelectorAll("input[type='radio']");
+    allInputs.forEach(inp=>inp.disabled=false);
+}
+
+function startTimer(){
+    const timerDisplay = document.getElementById("timer");
+    clearInterval(timerInterval);
+    timerInterval = setInterval(()=>{
+        timer++;
+        let minutes = Math.floor(timer / 60);
+        let seconds = timer % 60;
+        timerDisplay.textContent = `Time: ${minutes}:${seconds<10?"0":""}${seconds}`;
+    }, 1000);
+}
+
+loadQuestion();
+startTimer();
+</script>
+</body>
+</html>
